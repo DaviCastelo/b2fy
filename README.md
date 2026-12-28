@@ -86,6 +86,15 @@ npm run dev
 
 Open http://localhost:5173.
 
+## Tests
+
+```bash
+cd b2fy-backend
+mvn test
+```
+
+Unit tests with JUnit 5 and Mockito cover the tender rules: phase transitions, who can shortlist and pick a winner, one proposal per phase, and the platform fee.
+
 ## Project structure
 
 ```
@@ -106,7 +115,7 @@ b2fy-frontend/src/
 
 ## Next steps
 
-- Automated tests for the tender phase transitions
+- Integration tests for the API and the repositories
 - Versioned database migrations (the schema currently comes from Hibernate `ddl-auto: update`)
 
 ## License
