@@ -27,6 +27,7 @@ b2fy-backend/.settings/
 # ========== Frontend (Node / Vite) ==========
 b2fy-frontend/node_modules/
 b2fy-frontend/dist/
+b2fy-frontend/*.tsbuildinfo
 b2fy-frontend/.vite/
 b2fy-frontend/coverage/
 b2fy-frontend/npm-debug.log*
