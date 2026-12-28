@@ -24,7 +24,6 @@ export function NovaLicitação() {
   const [descricao, setDescricao] = useState('')
   const [dataFechamento, setDataFechamento] = useState(toISODate(addDays(new Date(), MIN_DAYS)))
   const [nichos, setNichos] = useState<string[]>([])
-  const [nichoInput, setNichoInput] = useState('')
   const [nichosDisponiveis, setNichosDisponiveis] = useState<NichoResponse[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -35,14 +34,6 @@ export function NovaLicitação() {
   }, [])
 
   const minData = toISODate(addDays(new Date(), MIN_DAYS))
-
-  function addNicho() {
-    const n = nichoInput.trim()
-    if (n && !nichos.includes(n)) {
-      setNichos([...nichos, n])
-      setNichoInput('')
-    }
-  }
 
   function toggleNicho(nome: string) {
     setNichos((prev) => (prev.includes(nome) ? prev.filter((x) => x !== nome) : [...prev, nome]))

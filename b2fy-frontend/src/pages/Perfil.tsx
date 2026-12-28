@@ -1,16 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
 import { Card } from '../components/ui/Card'
 import { api } from '../services/api'
-import { useAuth } from '../context/AuthContext'
 import type { UsuarioResponse, NichoResponse } from '../types/api'
 import type { AtualizarPerfilRequest } from '../types/api'
 
 export function Perfil() {
-  const { user } = useAuth()
-  const navigate = useNavigate()
   const [perfil, setPerfil] = useState<UsuarioResponse | null>(null)
   const [senhaAtual, setSenhaAtual] = useState('')
   const [email, setEmail] = useState('')

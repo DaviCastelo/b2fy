@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { api, getStoredToken, setStoredToken } from '../services/api'
-import type { LoginResponse, TipoUsuario } from '../types/api'
+import type { LoginResponse } from '../types/api'
 
 interface AuthState {
   user: LoginResponse | null

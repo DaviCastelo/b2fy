@@ -40,7 +40,6 @@ export function DetalheLicitação() {
   const [descricaoProposta, setDescricaoProposta] = useState('')
   const [valorOrcamento, setValorOrcamento] = useState('')
   const [enviandoProposta, setEnviandoProposta] = useState(false)
-  const [segundaFase, setSegundaFase] = useState(false)
   const [propostaIdsSegundaFase, setPropostaIdsSegundaFase] = useState<number[]>([])
   const [enviandoSegundaFase, setEnviandoSegundaFase] = useState(false)
   const [modalEditar, setModalEditar] = useState(false)
@@ -155,7 +154,6 @@ export function DetalheLicitação() {
       setLicitacao(l)
       const list = await api.get<PropostaResponse[]>(`/licitacoes/${id}/propostas`)
       setPropostas(list)
-      setSegundaFase(false)
       setPropostaIdsSegundaFase([])
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao avançar para segunda fase')
@@ -171,7 +169,7 @@ export function DetalheLicitação() {
   if (loading || !licitacao) return <div className="text-[var(--color-text-muted)]">Carregando...</div>
   if (error) return <p className="text-[var(--color-error)]">{error}</p>
 
-  const podeEnviarProposta = isFornecedor && (licitacao.fase === 'ABERTA' || licitacao.fase === 'SEGUNDA_FASE') && licitacao.fase !== 'ENCERRADA'
+  const podeEnviarProposta = isFornecedor && licitacao.fase !== 'ENCERRADA'
   const faseAtualPropostas = propostas
 
   return (

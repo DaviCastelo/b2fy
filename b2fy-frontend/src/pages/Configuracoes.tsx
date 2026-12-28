@@ -1,4 +1,3 @@
-import React from 'react'
 import { Card, CardTitle, CardContent } from '../components/ui/Card'
 import { useSettings } from '../context/SettingsContext'
 
