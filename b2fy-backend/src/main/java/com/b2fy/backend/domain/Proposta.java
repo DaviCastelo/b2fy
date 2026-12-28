@@ -10,8 +10,13 @@ import java.time.Instant;
     @Index(name = "idx_proposta_licitacao", columnList = "licitacao_id"),
     @Index(name = "idx_proposta_fornecedor", columnList = "fornecedor_id"),
     @Index(name = "idx_proposta_licitacao_fase", columnList = "licitacao_id, fase")
-})
+}, uniqueConstraints = @UniqueConstraint(
+    name = Proposta.UK_FORNECEDOR_FASE, columnNames = {"licitacao_id", "fornecedor_id", "fase"}
+))
 public class Proposta {
+
+    /** Garante no banco uma proposta por fornecedor em cada fase, mesmo com envios simultâneos. */
+    public static final String UK_FORNECEDOR_FASE = "uk_proposta_licitacao_fornecedor_fase";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

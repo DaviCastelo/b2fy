@@ -10,10 +10,12 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -43,7 +45,7 @@ class PropostaServiceTest {
 
         when(licitacaoRepository.findById(10L)).thenReturn(Optional.of(licitacao));
         when(usuarioRepository.findById(2L)).thenReturn(Optional.of(fornecedor));
-        when(propostaRepository.save(any(Proposta.class))).thenAnswer(i -> i.getArgument(0));
+        when(propostaRepository.saveAndFlush(any(Proposta.class))).thenAnswer(i -> i.getArgument(0));
 
         autenticarComo(fornecedor);
     }
@@ -70,6 +72,37 @@ class PropostaServiceTest {
         when(propostaRepository.existsByLicitacaoIdAndFornecedorIdAndFase(10L, 2L, FaseProposta.FASE_1)).thenReturn(true);
 
         assertRecusada(false);
+    }
+
+    @Test
+    @DisplayName("envio simultâneo: a restrição do banco vira erro de negócio e não sai e-mail")
+    void recusaEnvioSimultaneo() {
+        var violacao = new DataIntegrityViolationException("could not execute statement",
+            new RuntimeException("duplicate key value violates unique constraint \"" + Proposta.UK_FORNECEDOR_FASE + "\""));
+        when(propostaRepository.saveAndFlush(any(Proposta.class))).thenThrow(violacao);
+
+        assertThrows(BusinessException.class, () -> service.enviar(10L, valor("100.00"), false));
+        verifyNoMoreInteractions(emailService);
+    }
+
+    @Test
+    @DisplayName("prazo: aceita no dia do fechamento e recusa no dia seguinte")
+    void respeitaDataDeFechamento() {
+        licitacao.setDataFechamento(LocalDate.now().minusDays(1));
+        assertRecusada(false);
+
+        licitacao.setDataFechamento(LocalDate.now());
+        assertEquals(FaseProposta.FASE_1, service.enviar(10L, valor("100.00"), false).fase());
+    }
+
+    @Test
+    @DisplayName("prazo: a segunda fase pode acontecer depois do fechamento")
+    void segundaFaseDepoisDoFechamento() {
+        licitacao.setFase(FaseLicitacao.SEGUNDA_FASE);
+        licitacao.setDataFechamento(LocalDate.now().minusDays(1));
+        primeiraFaseCom(StatusProposta.SELECIONADA_2FASE);
+
+        assertEquals(FaseProposta.FASE_2, service.enviar(10L, valor("100.00"), true).fase());
     }
 
     @Test
@@ -127,7 +160,7 @@ class PropostaServiceTest {
 
     private void assertRecusada(boolean segundaFase) {
         assertThrows(BusinessException.class, () -> service.enviar(10L, valor("100.00"), segundaFase));
-        verify(propostaRepository, never()).save(any());
+        verify(propostaRepository, never()).saveAndFlush(any());
     }
 
     private static NovaPropostaRequest valor(String valor) {

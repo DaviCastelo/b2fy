@@ -134,6 +134,18 @@ class LicitacaoServiceTest {
     }
 
     @Test
+    @DisplayName("segunda fase: não avança sem nenhuma proposta válida")
+    void segundaFaseExigePropostaValida() {
+        Licitacao outra = licitacao(11L, empresa, FaseLicitacao.ABERTA, nicho);
+        registrar(proposta(300L, outra, fornecedor, FaseProposta.FASE_1));
+
+        for (List<Long> ids : List.of(List.<Long>of(), List.of(300L))) {
+            assertThrows(BusinessException.class, () -> service.irParaSegundaFase(10L, ids));
+            assertEquals(FaseLicitacao.ABERTA, licitacao.getFase());
+        }
+    }
+
+    @Test
     @DisplayName("segunda fase: outra empresa não pode avançar")
     void segundaFaseRecusaOutraEmpresa() {
         registrar(proposta(100L, licitacao, fornecedor, FaseProposta.FASE_1));

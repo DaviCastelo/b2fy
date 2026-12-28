@@ -20,7 +20,7 @@ stateDiagram-v2
 
 1. The company creates a tender with a closing date at least 3 days ahead and one or more niches.
 2. Suppliers in those niches get an email and an in-app notification.
-3. Each supplier can send one proposal per phase. The platform adds a configurable 10% fee to the quoted value.
+3. Each supplier can send one proposal per phase. First-phase proposals are accepted until the closing date. The platform adds a configurable 10% fee to the quoted value.
 4. The company picks the winner, or moves shortlisted suppliers to a second phase and picks from the new proposals.
 
 ## Technical decisions
@@ -29,6 +29,7 @@ stateDiagram-v2
 - **Stateless authentication.** JWT in the `Authorization` header, passwords hashed with BCrypt.
 - **Email does not block the request.** Sending is `@Async`, and the methods take plain values instead of JPA entities, which avoids lazy-loading errors outside the transaction.
 - **Money as `BigDecimal`.** Values are rounded to 2 decimal places with an explicit rounding mode.
+- **One proposal per supplier and phase, enforced by the database.** The service checks first to give a clear message, and a unique constraint covers two requests arriving at the same time.
 - **Business rules live in the services.** Phase transitions are validated there, and errors go through a global exception handler.
 
 ## API
@@ -93,7 +94,7 @@ cd b2fy-backend
 mvn test
 ```
 
-Unit tests with JUnit 5 and Mockito cover the tender rules: phase transitions, who can shortlist and pick a winner, one proposal per phase, and the platform fee.
+Unit tests with JUnit 5 and Mockito cover the tender rules: phase transitions, who can shortlist and pick a winner, one proposal per phase, the closing date, and the platform fee.
 
 ## Project structure
 

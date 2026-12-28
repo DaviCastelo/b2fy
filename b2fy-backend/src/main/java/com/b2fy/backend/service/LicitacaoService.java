@@ -206,15 +206,20 @@ public class LicitacaoService {
         }
         String licitacaoNome = licitacao.getNome();
         String mensagem2Fase = "Você foi selecionado para a segunda fase da licitação \"" + licitacaoNome + "\". Parabéns!";
+        int selecionadas = 0;
         for (Long propostaId : propostaIds) {
             Proposta p = propostaRepository.findById(propostaId).orElseThrow(() -> new BusinessException("Proposta não encontrada."));
             if (!p.getLicitacao().getId().equals(licitacaoId) || p.getFase() != FaseProposta.FASE_1) continue;
+            selecionadas++;
             p.setStatus(StatusProposta.SELECIONADA_2FASE);
             propostaRepository.save(p);
             String fornecedorEmail = p.getFornecedor().getEmail();
             String fornecedorNome = p.getFornecedor().getNome();
             emailService.enviarSelecionadoSegundaFase(fornecedorEmail, fornecedorNome, licitacaoNome);
             notificacaoService.criarSelecionado2Fase(p.getFornecedor(), licitacao, mensagem2Fase);
+        }
+        if (selecionadas == 0) {
+            throw new BusinessException("Selecione pelo menos uma proposta válida para a segunda fase.");
         }
         licitacao.setFase(FaseLicitacao.SEGUNDA_FASE);
         licitacaoRepository.save(licitacao);
